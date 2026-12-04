@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+"""Executable entrypoint for xb-ota (Xiaobai Family iOS OTA CLI)."""
+
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+_DEFAULT_XCODE_DEV_DIR = Path("/Applications/Xcode.app/Contents/Developer")
+if "DEVELOPER_DIR" not in os.environ and _DEFAULT_XCODE_DEV_DIR.is_dir():
+    os.environ["DEVELOPER_DIR"] = str(_DEFAULT_XCODE_DEV_DIR)
+
+CLI_DIR = Path(__file__).resolve().parent
+if str(CLI_DIR) not in sys.path:
+    sys.path.insert(0, str(CLI_DIR))
+
+from xb_ota.cli import main  # noqa: E402
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "default_team_id": "TEAMID1234",
+  "default_required_udids": [
+    "00008150-0000000000000001",
+    "00008150-0000000000000002"
+  ],
+  "device_labels": {
+    "00008150-0000000000000001": "Owner-iPhone",
+    "00008150-0000000000000002": "Family-iPhone"
+  },
+  "apps": {
+    "canary": {
+      "slug": "canary",
+      "display_name": "OTA 金丝雀测试",
+      "bundle_id": "com.example.ota.canary",
+      "team_id": "TEAMID1234",
+      "audience": "family",
+      "project": "/path/to/xiaobai-ota/canary-app/XBOTACanary.xcodeproj",
+      "scheme": "XBOTACanary",
+      "configuration": "Release",
+      "method": "debugging",
+      "signing_style": "automatic",
+      "embed_odr": true,
+      "strip_swift_symbols": true,
+      "channel": "stable",
+      "sync_project_version": true,
+      "client_token_file": "/path/to/xiaobai-ota/.local/canary-client-token",
+      "icon_source_path": "/path/to/xiaobai-ota/canary-app/XBOTACanary/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
+      "required_udids": [
+        "00008150-0000000000000001",
+        "00008150-0000000000000002"
+      ]
+    },
+    "mygame": {
+      "slug": "mygame",
+      "display_name": "示例游戏",
+      "bundle_id": "com.example.mygame",
+      "team_id": "TEAMID1234",
+      "audience": "family",
+      "project": "/path/to/MyGame/MyGame.xcodeproj",
+      "scheme": "MyGame",
+      "configuration": "Release",
+      "method": "debugging",
+      "signing_style": "automatic",
+      "embed_odr": true,
+      "strip_swift_symbols": true,
+      "channel": "stable",
+      "sync_project_version": false,
+      "client_token_file": "/path/to/xiaobai-ota/.local/mygame-client-token",
+      "required_udids": [
+        "00008150-0000000000000001",
+        "00008150-0000000000000002"
+      ]
+    }
+  }
+}

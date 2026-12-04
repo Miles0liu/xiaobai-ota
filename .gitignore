@@ -1,0 +1,34 @@
+# Local secrets & runtime artifacts (NEVER commit)
+.local/
+*.env
+!.env.example
+*.ipa
+*.xcarchive
+*.p12
+*.p8
+*.cer
+*.mobileprovision
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Swift / Xcode / macOS
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+canary-app/build/
+store-app/build/
+ios-sdk/FamilyOTAUpdater/.build/
+store-app/StoreCore/.build/
+.DS_Store
+
+# Verification / scratch output
+verification/
+dashboard/

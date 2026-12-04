@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="家庭应用">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38a2ff"/>
+      <stop offset="55%" stop-color="#0b74f5"/>
+      <stop offset="100%" stop-color="#0052cc"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="0" y="0" width="512" height="256" rx="112" fill="url(#sheen)"/>
+  <!-- Roof silhouette -->
+  <path d="M116 232 L256 114 L396 232" fill="none" stroke="#ffffff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Download arrow inside -->
+  <path d="M256 196 L256 334" fill="none" stroke="#ffffff" stroke-width="32" stroke-linecap="round"/>
+  <path d="M196 280 L256 342 L316 280" fill="none" stroke="#ffffff" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Base tray -->
+  <path d="M148 386 L364 386" fill="none" stroke="#ffffff" stroke-width="30" stroke-linecap="round" stroke-opacity="0.92"/>
+</svg>

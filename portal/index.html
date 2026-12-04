@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="家庭应用">
+  <title>家庭私有入口</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" sizes="192x192" href="/assets/icon-192.png">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <!-- WeChat / QQ / Alipay / Weibo In-App Browser Guard -->
+  <aside id="inapp-guard" class="inapp-guard" role="alert" hidden>
+    <div class="inapp-guard__inner">
+      <div class="inapp-guard__body">
+        <p class="inapp-guard__title">请切换到 Safari 浏览器打开</p>
+        <p class="inapp-guard__text">
+          检测到在微信/应用内浏览器打开，无法直接安装 iOS 应用。请点右上角「···」选择「在默认浏览器 (Safari) 中打开」。
+        </p>
+      </div>
+      <div class="inapp-guard__arrow" aria-hidden="true">↗</div>
+    </div>
+  </aside>
+
+  <main class="shell">
+    <!-- Loading State -->
+    <section id="loading-view" class="loading-screen" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="loading-text">正在验证访问状态…</p>
+    </section>
+
+    <!-- Zero-Leak Access Gate (Unauthenticated) -->
+    <section id="gate-view" class="gate-wrap" hidden>
+      <div class="gate-card">
+        <img class="gate-icon" src="/assets/icon-192.png" alt="" width="64" height="64">
+        <h1 class="gate-title">家庭私有入口</h1>
+        <p class="gate-subtitle">请输入访问码以继续</p>
+
+        <form id="login-form" class="gate-form" novalidate>
+          <div>
+            <label class="field-label" for="pin-input">访问码</label>
+            <div class="pin-row">
+              <input
+                id="pin-input"
+                name="pin"
+                type="password"
+                class="text-input"
+                autocomplete="current-password"
+                autocapitalize="off"
+                autocorrect="off"
+                spellcheck="false"
+                placeholder="请输入家庭访问码"
+                required
+              >
+              <button
+                id="pin-toggle-btn"
+                type="button"
+                class="pin-toggle"
+                aria-label="显示访问码"
+                aria-pressed="false"
+              >显示</button>
+            </div>
+          </div>
+
+          <div id="gate-error" class="alert-inline" role="alert" hidden></div>
+
+          <button id="login-submit-btn" type="submit" class="btn btn--primary btn--block">
+            进入
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Authenticated Family / Owner Portal -->
+    <section id="portal-view" hidden>
+      <header class="portal-header">
+        <div class="portal-brand">
+          <img class="portal-brand__icon" src="/assets/icon-192.png" alt="" width="42" height="42">
+          <div>
+            <h1 class="portal-brand__title">家庭应用中心</h1>
+            <div class="portal-brand__meta">
+              <span id="member-label">家庭成员</span>
+              <span id="role-badge" class="pill pill--owner" hidden>主人模式</span>
+            </div>
+          </div>
+        </div>
+        <div class="portal-actions">
+          <button id="refresh-btn" type="button" class="btn btn--ghost" aria-label="刷新应用列表">刷新</button>
+          <button id="logout-btn" type="button" class="btn btn--ghost">退出</button>
+        </div>
+      </header>
+
+      <!-- Collapsible iOS Safari Add-to-Home-Screen Guide -->
+      <details id="a2hs-guide" class="a2hs-guide" hidden>
+        <summary>添加到 iPhone 主屏幕，下次更新更方便</summary>
+        <div class="a2hs-guide__body">
+          <ol class="a2hs-guide__steps">
+            <li>点 Safari 底部工具栏中间的<strong>「分享」</strong>按钮（方框向上箭头）。</li>
+            <li>向下滑动菜单，点选<strong>「添加到主屏幕」</strong>。</li>
+            <li>以后直接从手机桌面点开图标，即可一键更新，保留全部本地存档。</li>
+          </ol>
+        </div>
+      </details>
+
+      <!-- Owner-Only Health Panel -->
+      <section id="health-panel" class="health-panel" aria-labelledby="health-panel-heading" hidden>
+        <div class="health-panel__head">
+          <h2 id="health-panel-heading" class="health-panel__title">证书 / 描述文件 / TLS 健康状态</h2>
+          <span id="health-updated-at" class="health-panel__time"></span>
+        </div>
+        <div id="health-content"></div>
+      </section>
+
+      <!-- Inline Portal Error Banner -->
+      <div id="portal-error" class="alert-inline" role="alert" hidden style="margin-bottom: 14px;"></div>
+
+      <!-- App List -->
+      <section id="app-list" class="app-list" aria-label="可用应用列表"></section>
+
+      <footer class="portal-footer">
+        所有应用均采用同签名原位升级，更新后本地数据与游戏存档自动保留。
+      </footer>
+    </section>
+  </main>
+
+  <!-- 3-Step Visual Install Guide Modal -->
+  <div id="install-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="install-modal-title" hidden>
+    <div class="modal-sheet">
+      <div class="modal-sheet__head">
+        <h2 id="install-modal-title" class="modal-sheet__title">正在准备安装</h2>
+        <button type="button" class="modal-close" data-close-modal="install-modal" aria-label="关闭">×</button>
+      </div>
+      <div id="install-modal-inapp-warn" class="alert-inline" style="margin-bottom: 12px;" hidden>
+        检测到当前在应用内浏览器，系统安装弹窗可能无法弹出。请点右上角「···」选择「在默认浏览器 (Safari) 中打开」后再点安装。
+      </div>
+      <ol class="install-steps">
+        <li class="install-step">
+          <span class="install-step__num" aria-hidden="true">1</span>
+          <div class="install-step__text">在系统弹窗中点 <strong>「安装」</strong></div>
+        </li>
+        <li class="install-step">
+          <span class="install-step__num" aria-hidden="true">2</span>
+          <div class="install-step__text">回到手机主屏幕，即可看到图标正在下载更新</div>
+        </li>
+        <li class="install-step">
+          <span class="install-step__num" aria-hidden="true">3</span>
+          <div class="install-step__text">更新完成后直接打开，<strong>游戏存档自动保留</strong></div>
+        </li>
+      </ol>
+      <div class="modal-actions">
+        <a id="install-retry-link" href="#" class="btn btn--primary btn--block">重新唤起系统安装弹窗</a>
+        <button type="button" class="btn btn--secondary btn--block" data-close-modal="install-modal">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Owner Local QR Code Modal -->
+  <div id="qr-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title" hidden>
+    <div class="modal-sheet">
+      <div class="modal-sheet__head">
+        <h2 id="qr-modal-title" class="modal-sheet__title">版本安装二维码</h2>
+        <button type="button" class="modal-close" data-close-modal="qr-modal" aria-label="关闭">×</button>
+      </div>
+      <div class="qr-tabs" role="tablist" aria-label="二维码链接类型">
+        <button id="qr-tab-install" type="button" class="qr-tab" role="tab" aria-selected="true">直装签名链接</button>
+        <button id="qr-tab-portal" type="button" class="qr-tab" role="tab" aria-selected="false">门户入口链接</button>
+      </div>
+      <div id="qr-frame" class="qr-frame"></div>
+      <p id="qr-caption" class="qr-caption"></p>
+      <div class="modal-actions">
+        <button id="qr-copy-btn" type="button" class="btn btn--secondary btn--block">复制当前链接</button>
+        <a id="qr-direct-install-btn" href="#" class="btn btn--primary btn--block">在本机直接安装</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Owner LAN Admin Token Prompt (In-Memory Only, Never Persisted) -->
+  <div id="admin-token-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title" hidden>
+    <div class="modal-sheet">
+      <div class="modal-sheet__head">
+        <h2 id="admin-modal-title" class="modal-sheet__title">内网管理授权</h2>
+        <button type="button" class="modal-close" data-close-modal="admin-token-modal" aria-label="关闭">×</button>
+      </div>
+      <p id="admin-modal-desc" style="margin: 0 0 12px; font-size: 14px; color: var(--text-secondary);">
+        该管理操作需要验证 Owner Admin Token（仅暂存于当前页面内存，关闭页面即清除）。
+      </p>
+      <form id="admin-token-form" class="gate-form" novalidate>
+        <div>
+          <label class="field-label" for="admin-token-input">Admin Token</label>
+          <input
+            id="admin-token-input"
+            type="password"
+            class="text-input"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            placeholder="请输入管理员 Bearer Token"
+            required
+          >
+        </div>
+        <div id="admin-token-error" class="alert-inline" role="alert" hidden></div>
+        <button id="admin-token-submit" type="submit" class="btn btn--primary btn--block">确认并执行回滚</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Live Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/assets/qrcode.js" defer></script>
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>
